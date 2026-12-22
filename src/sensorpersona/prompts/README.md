@@ -5,7 +5,7 @@ request pairs one of them with a JSON user message. The
 [model adapter](../utils/models.py) reads the templates from the installed
 package, so a run does not depend on the working directory.
 
-| Prompt | What the model sees | What the caller keeps |
+| Prompt | Model input | Output used by SensorPersona |
 | --- | --- | --- |
 | [Spatiotemporal episodes](spatiotemporal.md) | Compressed location, motion, network and device contexts | Stays, movements and device activity with supporting record IDs |
 | [Social interactions](speech.md) | Timestamped transcripts and available speaker labels | Attributed statements and whether a claim is explicit |

@@ -11,7 +11,7 @@ A saved profile contains an `as_of` timestamp and a `personas` array.
 The timestamp is the exclusive end of the last observed minute. The entries
 are ranked by temporal weight.
 
-| Field | What it means |
+| Field | Description |
 | --- | --- |
 | `dimension` | `physical`, `psychosocial` or `experience` |
 | `persona` | A short description of one user characteristic |
@@ -23,7 +23,7 @@ To inspect a run, add `--trace output/trace.json`. In the
 [library example](../examples/library.csv), follow the seating preference
 from a transcript to the saved profile.
 
-| Trace array | What to look for |
+| Trace array | Contents |
 | --- | --- |
 | `windows` | The original utterance inside a compressed context on the first morning |
 | `episodes` | A speech episode with a source timestamp and an `explicit` flag |
@@ -96,17 +96,19 @@ A low score alone never deletes evidence.
 
 ## Python example
 
-From the repository root, after [setup](../README.md#setup), run the same
-two batches without reloading the embedding model.
+From the repository root, run both batches in the shell where you completed
+[model setup](../README.md#setup). The code reuses the same embedding model
+and reads the selected chat model from `MODEL`.
 
 ```python
+import os
 from pathlib import Path
 
 from sensorpersona.pipeline import read_batch, run
 from sensorpersona.utils.models import ChatModel, load_encoder
 
 encoder = load_encoder()
-ask = ChatModel("gpt-4.1")
+ask = ChatModel(os.environ["MODEL"])
 profile = None
 for filename in ("library.csv", "next_week.csv"):
     contexts = read_batch([Path("examples") / filename])

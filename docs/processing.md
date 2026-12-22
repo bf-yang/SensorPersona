@@ -70,6 +70,67 @@ or several observations.
   holiday dates or the meanings of local place names and Wi-Fi networks.
   The chat model receives the contents of this file.
 
+## Aligning phone and wearable exports
+
+The [phone session](../examples/session) and [watch recording](../examples/watch.csv)
+belong to the same synthetic user. The phone provides place names, Wi-Fi,
+and a transcript. The watch provides motion labels and one step count per
+minute. The following example reads both sources directly in Python. It
+runs locally without an LLM or API key.
+
+```python
+from pathlib import Path
+import pandas as pd
+from sensorpersona.processing import load_session, synchronize
+
+phone = load_session(Path("examples/session"))
+watch = pd.read_csv("examples/watch.csv", dtype={"time": str})
+timeline = synchronize(pd.concat([phone, watch], ignore_index=True))
+print(timeline[["location_name", "network_ssid", "motion_label", "steps"]])
+```
+
+| Local time | Place | Wi-Fi | Motion | Steps |
+| --- | --- | --- | --- | ---: |
+| 08:59 | — | — | move | 46 |
+| 09:00 | Library | LibraryNet | still | 0 |
+| 09:01 | Library | LibraryNet | still | 0 |
+
+At 08:59 only the watch reported data. The location stays empty until
+the first phone observation at 09:00. An absent reading and a recorded
+zero carry different meanings.
+
+### Convert a custom watch export
+
+Suppose your companion app exports a UTC timestamp in `start_utc` and
+the number of steps taken during each one-minute interval in `step_count`.
+Convert the timestamp to the phone’s local clock and rename the fields.
+Replace `Asia/Hong_Kong` with the time zone of the recording.
+
+```python
+from pathlib import Path
+import pandas as pd
+
+watch = pd.read_csv("data/watch_export.csv")
+start = pd.to_datetime(watch["start_utc"], utc=True)
+cues = pd.DataFrame({
+    "time": start.dt.tz_convert("Asia/Hong_Kong").dt.tz_localize(None),
+    "steps": pd.to_numeric(watch["step_count"]),
+})
+Path("output").mkdir(exist_ok=True)
+cues.sort_values("time").to_csv("output/watch.csv", index=False)
+```
+
+Use `output/watch.csv` in place of `examples/watch.csv` in the
+[multi-device example](../README.md#wearables-and-multiple-devices).
+If the device reports cumulative counts, compute increments within each
+uninterrupted counter sequence first. A counter reset starts a new sequence.
+Keep one source for each signal to avoid duplicating observations synced
+between a phone and a watch.
+
+Device apps handle sensor access, consent, and vendor-specific formats.
+The current pipeline reads only the cue columns listed above. Heart rate,
+blood oxygen, and sleep stages have no dedicated processing path.
+
 ## Optional raw sensor adapters
 
 The adapters are independent. A precomputed cue CSV needs none of the

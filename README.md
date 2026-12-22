@@ -14,11 +14,13 @@
   <img src="assets/teaser.png" width="590" alt="SensorPersona infers physical patterns, psychosocial characteristics, and life experiences from mobile sensor streams. A personal agent uses these personas to suggest weekend plans.">
 </p>
 
-**SensorPersona** uses large language models to build and update user profiles from mobile sensor data. It combines location, motion, and speech cues over time to infer users’ routines, preferences, and life experiences.
+Agent memory systems that rely on chat histories can miss behavioral patterns that users rarely describe in conversation. **SensorPersona** uses large language models to infer users’ routines, preferences, and life experiences from longitudinal mobile sensor streams. It combines location, motion, and speech cues across episodes of daily life to verify and update each persona as new evidence accumulates.
 
 ## Setup
 
-Use **Python 3.10 or later**. The editable installation makes both command-line tools available and picks up changes to the source and prompts.
+### Installation
+
+Install SensorPersona and its data preparation tool with **Python 3.10 or later**.
 
 ```bash
 git clone https://github.com/bf-yang/SensorPersona.git
@@ -28,62 +30,131 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
-Set `OPENAI_API_KEY` in your shell to use the default chat model (`gpt-4.1`). The first run downloads [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) for local text embeddings.
+Choose **one** model configuration below and run the examples in the same shell. Both options use [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) for local text embeddings. The first inference run downloads it automatically.
 
-<details>
-<summary><strong>Use a local chat model</strong></summary>
+### Use a local model
 
-SensorPersona supports OpenAI-compatible servers with JSON mode. If Ollama is serving Qwen2.5 locally, set the following variables in your current shell.
+Install [Ollama](https://ollama.com/download) and start the app or run `ollama serve` in a separate terminal. In your project shell, download [Qwen2.5](https://ollama.com/library/qwen2.5) and configure the local endpoint.
 
 ```bash
+ollama pull qwen2.5:latest
 export OPENAI_BASE_URL=http://127.0.0.1:11434/v1
 export OPENAI_API_KEY=local
+export MODEL=qwen2.5:latest
 ```
 
-Append `--model qwen2.5:latest` to each `python -m sensorpersona` command below.
+The OpenAI client requires a key value, which [local Ollama](https://docs.ollama.com/api/openai-compatibility#local-server-usage) ignores. You can also use another OpenAI-compatible server that supports Chat Completions with JSON object responses.
 
-</details>
+### Use a hosted model
+
+To use the default OpenAI model, clear any local endpoint and enter your API key when prompted. The shell reads the key without displaying it.
+
+```bash
+unset OPENAI_BASE_URL
+export MODEL=gpt-4.1
+export OPENAI_API_KEY
+printf 'OpenAI API key: '
+read -rs OPENAI_API_KEY
+```
+
+> **Privacy** · A hosted model receives sensor observations, transcripts, optional background notes, and inferred traits. Use the synthetic examples below before working with personal recordings. Keep profiles and traces private.
 
 ## Usage
 
-### Run the library example
+### Build a user profile
 
-The [sample file](examples/library.csv) contains four synthetic observations from two mornings at the library. Run the following command from the repository root.
+The [library example](examples/library.csv) covers two mornings at the same library. It illustrates how a repeated activity and a single explicit statement can support different types of personas.
 
 ```bash
-python -m sensorpersona examples/library.csv -o output/personas.json
+python -m sensorpersona examples/library.csv --model "$MODEL" -o output/personas.json
 ```
 
-| What the phone recorded | What SensorPersona can infer |
+| Sensor evidence | Inferred persona |
 | --- | --- |
-| Library Wi-Fi at 9 a.m. on Monday and Tuesday. | **Routine** · Morning visits to the library. |
-| “I prefer a quiet desk near a window.” | **Preference** · A quiet desk by a window. |
+| Library location and Wi-Fi at 9 a.m. on two consecutive days | The user tends to visit the library in the morning. |
+| “I prefer a quiet desk near a window.” | The user prefers a quiet seat by a window. |
 
-Open `output/personas.json` to inspect each characteristic, its supporting episodes and its temporal weight. Results can vary by model.
+These are illustrative inferences. Open `output/personas.json` to inspect each persona, the episodes that support it, and a weight that reflects how often and how recently the evidence appeared.
 
 ### Update a profile
 
 The [second recording](examples/next_week.csv) follows the same user a week later. Pass the saved profile with `--previous`. The optional `--trace` file shows the contexts, episodes, candidates and comparisons behind the update.
 
 ```bash
-python -m sensorpersona examples/next_week.csv \
+python -m sensorpersona examples/next_week.csv --model "$MODEL" \
   --previous output/personas.json \
   --trace output/trace.json -o output/updated.json
 ```
 
 Use non-overlapping batches from one user in chronological order. The [pipeline guide](docs/pipeline.md) explains how to read the output and run both batches from Python.
 
-### Prepare sensor logs
+### Use personas in an agent
 
-If your data comes from separate sensors, try the [sample session](examples/session) with location, Wi-Fi and speech logs. This step runs locally without a chat model.
+The `personas` list is ranked by the frequency and recency of the supporting evidence. In the library example, the seating preference falls under `psychosocial`. An agent recommending a study space can retrieve candidate traits from this dimension and use the relevant descriptions without including transcripts in its prompt.
 
-```bash
-sensorpersona-prepare examples/session -o output/cues.csv
+```python
+import json
+from pathlib import Path
+
+profile = json.loads(Path("output/updated.json").read_text())
+traits = [
+    item["persona"] for item in profile["personas"]
+    if item["dimension"] == "psychosocial"
+]
+print("\n".join(traits))
 ```
 
-The resulting CSV can replace the input in the first command. The [data guide](docs/processing.md) covers timestamps, supported columns, combining sessions and optional adapters for GPS, accelerometer and audio recordings.
+In the library example, a preference for a quiet desk by a window can guide seat selection. The morning visits provide separate evidence about when to suggest a study session.
 
-> **Privacy** · The examples are synthetic. The chat service receives sensor cues, transcripts, optional background notes and inferred traits. Keep personal recordings, traces and profiles private.
+## Using your own sensor data
+
+The study used smartphone recordings. This release starts from exported sensor logs, so you can also incorporate compatible observations from a watch, fitness band, or wearable recorder. Data collection and device pairing take place in your recording app.
+
+### Smartphone sensors
+
+Export one recording session to a folder on your computer. Use the filenames below and include a `time` column in each file, for example `2026-01-05 09:00:00`. You can start with any subset of the streams. The [sample session](examples/session) contains location, Wi-Fi, and speech logs.
+
+| Smartphone signal | Session file | Fields in addition to `time` |
+| --- | --- | --- |
+| Location | [`LocationName.csv`](examples/session/LocationName.csv) | `location_name`, `speed` |
+| Wi-Fi and connectivity | [`Network.csv`](examples/session/Network.csv) | `ssid`, `type`, `isConnected`, `cellularGeneration` |
+| Speech transcript | [`audio_log.csv`](examples/session/audio_log.csv) | `speaker`, `content`, `language`, `emotion` |
+| Motion | `Accelerometer_labeled.csv` | `motion_label` or `label` |
+| Step count | `Pedometer.csv` | `steps` |
+| Battery | `Battery.csv` | `batteryLevel`, `batteryState` |
+| Screen brightness | `Brightness.csv` | `brightness` |
+
+Prepare the example locally, then run inference on the resulting CSV. To use your own recording, replace `examples/session` with your session folder. Only the second command calls the chat model.
+
+```bash
+sensorpersona-prepare examples/session -o output/phone.csv
+python -m sensorpersona output/phone.csv --model "$MODEL" -o output/phone-profile.json
+```
+
+If you already have a single CSV like [`library.csv`](examples/library.csv), pass it directly to `python -m sensorpersona`. Use `network_ssid` for the Wi-Fi name and `motion_label` for activity. Leave missing observations blank. For raw recordings, see the adapters for [GPS coordinates](docs/processing.md#gps-and-nearby-places), [accelerometer samples](docs/processing.md#accelerometer), and [audio](docs/processing.md#audio).
+
+### Wearables and multiple devices
+
+For a watch or fitness band, export timestamped step counts or activity labels from the companion app. If you build your own collector, you can read steps through [Apple HealthKit](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/stepcount) or [Android Health Connect](https://developer.android.com/health-and-fitness/health-connect/read-data). Convert the readings to the columns in [`watch.csv`](examples/watch.csv).
+
+| `time` | `motion_label` | `steps` |
+| --- | --- | ---: |
+| 2026-01-05 08:59:00 | move | 46 |
+| 2026-01-05 09:00:00 | still | 0 |
+| 2026-01-05 09:01:00 | still | 0 |
+
+The synthetic watch recording captures movement just before the phone connects to the library Wi-Fi. Pass both files in the same run. SensorPersona aligns observations by minute, so the devices can sample at different rates.
+
+```bash
+python -m sensorpersona output/phone.csv examples/watch.csv \
+  --model "$MODEL" --trace output/combined-trace.json -o output/combined-profile.json
+```
+
+- **Time alignment.** Use the same local clock for all files in a batch, or use Unix nanoseconds throughout and pass `--timezone` with the recording’s time zone. The default is `Asia/Hong_Kong`.
+- **Step counts.** Use one source per interval. Convert cumulative totals to steps per minute before combining files. SensorPersona averages multiple numeric readings within a minute.
+- **Wearable audio.** For smart glasses or a wearable recorder, supply a CSV with `time`, `speaker`, and `content`. Use `USER` for the wearer and `OTHER` for another speaker. Leave the speaker blank if unknown.
+
+The `windows` array in `output/combined-trace.json` shows the contexts after alignment and compression. See the [data guide](docs/processing.md#aligning-phone-and-wearable-exports) for a Python example that converts a watch export and inspects the merged timeline before inference.
 
 ## Code structure
 
