@@ -20,11 +20,7 @@ We evaluated SensorPersona on **1,580 hours** of smartphone data from 20 partici
 
 ## Quick start
 
-The release starts with timestamped cues such as recognized speech, motion labels, and place names. The example below uses synthetic data. The repository excludes participant recordings and profiles.
-
-### 1. Install
-
-Use Python 3.10 or later.
+Use **Python 3.10+** with an OpenAI API key or a local chat model.
 
 ```bash
 git clone https://github.com/bf-yang/SensorPersona.git
@@ -34,44 +30,41 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Set `OPENAI_API_KEY` in your shell. The default chat model is `gpt-4.1`. The first run downloads [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) for local embedding.
+Set `OPENAI_API_KEY` in your shell to use the default model (`gpt-4.1`). For a local model, see the instructions below. The first run downloads [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) for local text embeddings.
 
-### 2. Infer personas
+### Run the example
 
-```bash
-cat > cues.csv <<'EOF'
-time,location_name,motion_label,network_ssid,batteryLevel,speaker,content
-2026-01-05 09:00:00,Library,still,LibraryNet,0.88,,
-2026-01-05 09:01:00,Library,still,LibraryNet,0.86,USER,I prefer a quiet desk near a window.
-2026-01-06 09:00:00,Library,still,LibraryNet,0.83,,
-2026-01-06 09:01:00,Library,still,LibraryNet,0.81,,
-EOF
-python -m sensorpersona cues.csv -o output/personas.json
-```
+The [sample file](examples/library.csv) contains four synthetic records from two mornings at the library.
 
-In a run with Qwen2.5, the example produced two personas.
-
-| Evidence | Inferred persona |
+| What the phone recorded | What SensorPersona can infer |
 | --- | --- |
-| Two morning visits on different days | Frequently visits the library. |
-| “I prefer a quiet desk near a window.” | Prefers a quiet desk near a window. |
-
-The output records each persona’s dimension, evidence, supporting episodes, source times, and weight. Review the cited episodes before using an inference. Different models can interpret the same observation differently.
-
-### 3. Update with new evidence
-
-Pass a later, non-overlapping batch for the same user. Each batch should span multiple windows to establish recurring behavior.
+| Library Wi-Fi at 9 a.m. on Monday and Tuesday. | **Routine** · Morning visits to the library. |
+| “I prefer a quiet desk near a window.” | **Preference** · A quiet desk by a window. |
 
 ```bash
-python -m sensorpersona later.csv --previous output/personas.json -o output/updated.json
+python -m sensorpersona examples/library.csv -o output/personas.json
 ```
 
-Each persona’s weight is the count of its supporting episodes multiplied by `exp(-age_in_days / 30)`. The age is the time since the latest supporting episode, measured at the batch cutoff (`as_of`).
+Open `output/personas.json` to see each inferred trait (`persona`) and the observations that support it (`evidence`). Results can vary by model.
 
 <details>
-<summary><strong>CSV columns and optional context</strong></summary>
+<summary><strong>Update the profile the following week</strong></summary>
 
-Use one CSV per user and batch. Each row needs a local `time` in `YYYY-MM-DD HH:MM:SS` format. Cues may arrive on separate rows. Leave missing values empty.
+The [second sample](examples/next_week.csv) contains two more library visits by the same user. Pass the saved profile with `--previous` to update it.
+
+```bash
+python -m sensorpersona examples/next_week.csv \
+  --previous output/personas.json -o output/updated.json
+```
+
+Use non-overlapping batches in chronological order. Each trait’s weight depends on how many episodes support it and how recently it was observed.
+
+</details>
+
+<details>
+<summary><strong>Use your own data</strong></summary>
+
+Start with timestamped cues such as place names, motion labels, and transcribed speech. Use one CSV per user and batch. Each row needs a local `time` in `YYYY-MM-DD HH:MM:SS` format. Cues may arrive on separate rows. Leave missing values empty.
 
 | Cue | CSV columns |
 | --- | --- |
@@ -92,12 +85,12 @@ For an OpenAI-compatible endpoint that supports JSON mode, set `OPENAI_BASE_URL`
 
 ```bash
 OPENAI_BASE_URL=http://127.0.0.1:11434/v1 OPENAI_API_KEY=local \
-  python -m sensorpersona cues.csv --model qwen2.5:latest -o output/personas.json
+  python -m sensorpersona examples/library.csv --model qwen2.5:latest -o output/personas.json
 ```
 
 </details>
 
-> **Privacy** — The chat endpoint receives sensor cues, transcripts, supplied knowledge, and persona descriptions. Use only data you have permission to process there. Keep input files and generated profiles private.
+> **Privacy** · Both examples use synthetic data. The chat service receives sensor cues, transcripts, any extra context, and inferred traits. Only send data you have permission to share.
 
 ## Citation
 
