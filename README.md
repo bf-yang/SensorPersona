@@ -1,26 +1,59 @@
-# SensorPersona
+<h2 align="center">SensorPersona: Inferring User Personas from Longitudinal<br>Multimodal Mobile Sensor Streams with LLMs</h2>
 
-**SensorPersona: Inferring User Personas from Longitudinal Multimodal Mobile Sensor Streams with LLMs**
+<p align="center">
+  <strong><a href="https://icsl.ee.columbia.edu/sensorpersona-inferring-user-personas-from-longitudinal-multimodal-mobile-sensor-streams-with-llms-accepted-to-aaai-2027/">AAAI 2027</a></strong>
+</p>
 
-Bufang Yang, Lilin Xu, Yixuan Li, Xiaofan Jiang, and Zhenyu Yan · AAAI 2027
+<p align="center">
+  Bufang&nbsp;Yang<sup>1</sup> &ensp;
+  Lilin&nbsp;Xu<sup>2</sup> &ensp;
+  Yixuan&nbsp;Li<sup>1</sup> &ensp;
+  Xiaofan&nbsp;Jiang<sup>2</sup> &ensp;
+  Zhenyu&nbsp;Yan<sup>1</sup>
+  <br>
+  <sup>1</sup>&nbsp;The Chinese University of Hong Kong &emsp; <sup>2</sup>&nbsp;Columbia&nbsp;University
+</p>
 
-SensorPersona infers physical routines, psychosocial characteristics, and salient life experiences from mobile sensor cues. Each persona links back to the episodes that support it. As new observations arrive, the system merges matching evidence and updates the weight of each persona.
+<p align="center">
+  📄&nbsp;<a href="https://arxiv.org/abs/2604.06204">Preprint&nbsp;(v1)</a>&nbsp;&nbsp;&nbsp;&nbsp;🚀&nbsp;<a href="#quick-start">Quick&nbsp;start</a> &emsp;
+  💬&nbsp;<a href="sensorpersona/prompts">Prompts</a>&nbsp;&nbsp;&nbsp;&nbsp;📚&nbsp;<a href="#citation">Citation</a>
+</p>
 
-This compact implementation follows the camera-ready paper. It starts from timestamped cues after speech recognition, speaker attribution, activity recognition, and reverse geocoding. The prompts use record and episode IDs to make the evidence traceable. The repository includes no participant data or model weights.
+<p align="center">
+  <img src="assets/teaser.png" width="590" alt="SensorPersona infers physical patterns, psychosocial characteristics, and life experiences from mobile sensor streams. A personal agent uses these personas to suggest weekend plans.">
+</p>
+
+**SensorPersona** infers user personas from longitudinal mobile sensor streams. It links routines, preferences, and life experiences to the episodes that support them and updates each persona as new evidence arrives.
+
+We evaluated SensorPersona on **1,580 hours** of smartphone data from 20 participants across 17 cities. It improved persona extraction recall by up to **31.4%** over prior methods.
+
+## How it works
+
+| Stage | What the system does |
+| --- | --- |
+| [Context encoding](sensorpersona/encoding.py) | Aligns cues by minute and merges adjacent contexts when the cosine similarity of their MiniLM embeddings reaches 0.3. |
+| [Persona reasoning](sensorpersona/reasoning.py) | Constructs spatiotemporal and social episodes in eight-hour windows, then identifies recurring behaviors and explicit statements across episodes. |
+| [Persona maintenance](sensorpersona/maintenance.py) | Matches candidates to cluster centroids above 0.65 cosine similarity. It merges supporting evidence for similar personas and retains conflicting ones separately. |
 
 ## Quick start
 
-Use Python 3.10 or later. Run these commands from the repository root.
+The release starts with timestamped cues such as recognized speech, motion labels, and place names. The example below uses synthetic data. The repository excludes participant recordings and profiles.
+
+### 1. Install
+
+Use Python 3.10 or later.
 
 ```bash
+git clone https://github.com/bf-yang/SensorPersona.git
+cd SensorPersona
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Set `OPENAI_API_KEY` in your environment. The default chat model is `gpt-4.1`. For a compatible endpoint that supports JSON mode, set `OPENAI_BASE_URL` and pass its model name with `--model`. The first run downloads `sentence-transformers/all-MiniLM-L6-v2` for local embedding.
+Set `OPENAI_API_KEY` in your shell. The default chat model is `gpt-4.1`. The first run downloads [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) for local embedding.
 
-The following example uses synthetic observations from two mornings.
+### 2. Infer personas
 
 ```bash
 cat > cues.csv <<'EOF'
@@ -33,11 +66,29 @@ EOF
 python -m sensorpersona cues.csv -o output/personas.json
 ```
 
-The JSON contains the observation cutoff (`as_of`) and a list of `personas`. Each entry records its dimension, description, evidence, supporting episodes with source times, and temporal weight. The two visits can support a morning routine. The speaker's own statement can support a seating preference. Check generated descriptions against the cited episodes, since a model can overinterpret a cue even when its citation is valid.
+In a run with Qwen2.5, the example produced two personas.
 
-## Input and updates
+| Evidence | Inferred persona |
+| --- | --- |
+| Two morning visits on different days | Frequently visits the library. |
+| “I prefer a quiet desk near a window.” | Prefers a quiet desk near a window. |
 
-Use one CSV per user and batch. Each row needs a local `time` in `YYYY-MM-DD HH:MM:SS` format. Cues can arrive on separate rows. Leave unavailable fields empty.
+The output records each persona’s dimension, evidence, supporting episodes, source times, and weight. Review the cited episodes before using an inference. Different models can interpret the same observation differently.
+
+### 3. Update with new evidence
+
+Pass a later, non-overlapping batch for the same user. Each batch should span multiple windows to establish recurring behavior.
+
+```bash
+python -m sensorpersona later.csv --previous output/personas.json -o output/updated.json
+```
+
+Each persona’s weight is the count of its supporting episodes multiplied by `exp(-age_in_days / 30)`. The age is the time since the latest supporting episode, measured at the batch cutoff (`as_of`).
+
+<details>
+<summary><strong>CSV columns and optional context</strong></summary>
+
+Use one CSV per user and batch. Each row needs a local `time` in `YYYY-MM-DD HH:MM:SS` format. Cues may arrive on separate rows. Leave missing values empty.
 
 | Cue | CSV columns |
 | --- | --- |
@@ -47,26 +98,32 @@ Use one CSV per user and batch. Each row needs a local `time` in `YYYY-MM-DD HH:
 | Device state | `batteryLevel`, `batteryState`, `brightness` |
 | Speech | `speaker` (`USER` or `OTHER`) and `content`, or `content_speaker` with speaker labels, plus `language`, `emotion`, `speech_type` |
 
-For an update, supply a later, non-overlapping batch from the same user. Each batch should span multiple windows to establish recurring behavior. Use `--knowledge` to supply an optional text file with local holidays, place names, or Wi-Fi network meanings.
+Use `--knowledge` to supply a text file with local holidays, place names, or Wi-Fi network meanings.
+
+</details>
+
+<details>
+<summary><strong>Use a local chat model</strong></summary>
+
+For an OpenAI-compatible endpoint that supports JSON mode, set `OPENAI_BASE_URL` and pass the served model name with `--model`. This example assumes Ollama is already serving Qwen2.5 locally.
 
 ```bash
-python -m sensorpersona later.csv --previous output/personas.json -o output/updated.json
+OPENAI_BASE_URL=http://127.0.0.1:11434/v1 OPENAI_API_KEY=local \
+  python -m sensorpersona cues.csv --model qwen2.5:latest -o output/personas.json
 ```
 
-**Privacy.** The configured chat endpoint receives sensor cues, transcripts, any supplied knowledge, and persona descriptions. Use only data you have permission to process at that endpoint. Keep input and output files private.
+</details>
 
-## Method
-
-1. [Context encoding](sensorpersona/encoding.py) aligns observations by minute. It compares adjacent contexts using embeddings of location, motion, Wi-Fi SSID, and nearby POI categories. A cosine similarity of at least 0.3 merges adjacent minutes within the same window.
-2. [Hierarchical reasoning](sensorpersona/reasoning.py) constructs spatiotemporal and social episodes in eight-hour windows, then infers personas across windows. The [prompts](sensorpersona/prompts) ask the model to cite observed records and episodes by ID.
-3. [Incremental maintenance](sensorpersona/maintenance.py) matches candidates to cluster centroids above 0.65 cosine similarity. Within each cluster, similar personas share evidence and conflicting personas retain separate weights. The weight is the number of supporting episodes multiplied by `exp(-age_in_days / 30)`, measured from the latest supporting episode to the batch cutoff.
+> **Privacy** — The chat endpoint receives sensor cues, transcripts, supplied knowledge, and persona descriptions. Use only data you have permission to process there. Keep input files and generated profiles private.
 
 ## Citation
 
 ```bibtex
 @inproceedings{yang2027sensorpersona,
-  title     = {{SensorPersona}: Inferring User Personas from Longitudinal Multimodal Mobile Sensor Streams with {LLMs}},
-  author    = {Yang, Bufang and Xu, Lilin and Li, Yixuan and Jiang, Xiaofan and Yan, Zhenyu},
+  title     = {{SensorPersona}: Inferring User Personas from Longitudinal
+               Multimodal Mobile Sensor Streams with {LLMs}},
+  author    = {Yang, Bufang and Xu, Lilin and Li, Yixuan and
+               Jiang, Xiaofan and Yan, Zhenyu},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
 }
