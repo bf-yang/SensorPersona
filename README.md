@@ -1,11 +1,11 @@
-<h2 align="center">[AAAI'27] SensorPersona: Inferring User Personas from<br>Longitudinal Multimodal Mobile Sensor Streams with LLMs</h2>
+<h1 align="center">SensorPersona: Inferring User Personas from Longitudinal Multimodal Mobile Sensor Streams&nbsp;with&nbsp;LLMs</h1>
 
 <p align="center">
-  Bufang&nbsp;Yang<sup>1</sup> &ensp;
-  Lilin&nbsp;Xu<sup>2</sup> &ensp;
-  Yixuan&nbsp;Li<sup>1</sup> &ensp;
-  Xiaofan&nbsp;Jiang<sup>2</sup> &ensp;
-  Zhenyu&nbsp;Yan<sup>1</sup>
+  <a href="https://bf-yang.github.io/">Bufang&nbsp;Yang</a><sup>1</sup> &ensp;
+  <a href="https://www.lilinxu.com/">Lilin&nbsp;Xu</a><sup>2</sup> &ensp;
+  <a href="https://orcid.org/0009-0006-7024-6104">Yixuan&nbsp;Li</a><sup>1</sup> &ensp;
+  <a href="https://fredjiang.com/">Xiaofan&nbsp;Jiang</a><sup>2</sup> &ensp;
+  <a href="https://yanzhenyu.com/">Zhenyu&nbsp;Yan</a><sup>1</sup>
   <br>
   <sup>1</sup>&nbsp;The Chinese University of Hong Kong &emsp; <sup>2</sup>&nbsp;Columbia&nbsp;University
 </p>
@@ -14,36 +14,48 @@
   <img src="assets/teaser.png" width="590" alt="SensorPersona infers physical patterns, psychosocial characteristics, and life experiences from mobile sensor streams. A personal agent uses these personas to suggest weekend plans.">
 </p>
 
-**SensorPersona** infers user personas from longitudinal mobile sensor streams. It links routines, preferences, and life experiences to the episodes that support them and updates each persona as new evidence arrives.
+**SensorPersona** uses large language models to build and update user profiles from mobile sensor data. It combines location, motion, and speech cues over time to infer users’ routines, preferences, and life experiences.
 
-We evaluated SensorPersona on **1,580 hours** of smartphone data from 20 participants across 17 cities. It improved persona extraction recall by up to **31.4%** over prior methods.
+## Setup
 
-## Quick start
-
-Use **Python 3.10+** with an OpenAI API key or a local chat model.
+Use **Python 3.10 or later** to create a virtual environment and install the dependencies.
 
 ```bash
 git clone https://github.com/bf-yang/SensorPersona.git
 cd SensorPersona
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Set `OPENAI_API_KEY` in your shell to use the default model (`gpt-4.1`). For a local model, see the instructions below. The first run downloads [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) for local text embeddings.
+Set `OPENAI_API_KEY` in your shell to use the default chat model (`gpt-4.1`). SensorPersona downloads [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) on the first run and computes text embeddings locally.
 
-### Run the example
+<details>
+<summary><strong>Use a local chat model</strong></summary>
 
-The [sample file](examples/library.csv) contains four synthetic records from two mornings at the library.
+SensorPersona also supports OpenAI-compatible servers with JSON mode. If Ollama is already serving Qwen2.5 locally, set these variables in your current shell.
+
+```bash
+export OPENAI_BASE_URL=http://127.0.0.1:11434/v1
+export OPENAI_API_KEY=local
+```
+
+Append `--model qwen2.5:latest` to each `python -m sensorpersona` command below.
+
+</details>
+
+## Usage
+
+Run SensorPersona on the [sample file](examples/library.csv), which contains four synthetic records from two mornings at the library.
+
+```bash
+python -m sensorpersona examples/library.csv -o output/personas.json
+```
 
 | What the phone recorded | What SensorPersona can infer |
 | --- | --- |
 | Library Wi-Fi at 9 a.m. on Monday and Tuesday. | **Routine** · Morning visits to the library. |
 | “I prefer a quiet desk near a window.” | **Preference** · A quiet desk by a window. |
-
-```bash
-python -m sensorpersona examples/library.csv -o output/personas.json
-```
 
 Open `output/personas.json` to see each inferred trait (`persona`) and the observations that support it (`evidence`). Results can vary by model.
 
@@ -75,18 +87,6 @@ Start with timestamped cues such as place names, motion labels, and transcribed 
 | Speech | `speaker` (`USER` or `OTHER`) and `content`, or `content_speaker` with speaker labels, plus `language`, `emotion`, `speech_type` |
 
 Use `--knowledge` to supply a text file with local holidays, place names, or Wi-Fi network meanings.
-
-</details>
-
-<details>
-<summary><strong>Use a local chat model</strong></summary>
-
-For an OpenAI-compatible endpoint that supports JSON mode, set `OPENAI_BASE_URL` and pass the served model name with `--model`. This example assumes Ollama is already serving Qwen2.5 locally.
-
-```bash
-OPENAI_BASE_URL=http://127.0.0.1:11434/v1 OPENAI_API_KEY=local \
-  python -m sensorpersona examples/library.csv --model qwen2.5:latest -o output/personas.json
-```
 
 </details>
 
