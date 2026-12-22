@@ -1,8 +1,4 @@
-<h2 align="center">SensorPersona: Inferring User Personas from Longitudinal<br>Multimodal Mobile Sensor Streams with LLMs</h2>
-
-<p align="center">
-  <strong><a href="https://icsl.ee.columbia.edu/sensorpersona-inferring-user-personas-from-longitudinal-multimodal-mobile-sensor-streams-with-llms-accepted-to-aaai-2027/">AAAI 2027</a></strong>
-</p>
+<h2 align="center">[AAAI'27] SensorPersona: Inferring User Personas from<br>Longitudinal Multimodal Mobile Sensor Streams with LLMs</h2>
 
 <p align="center">
   Bufang&nbsp;Yang<sup>1</sup> &ensp;
@@ -15,25 +11,12 @@
 </p>
 
 <p align="center">
-  📄&nbsp;<a href="https://arxiv.org/abs/2604.06204">Preprint&nbsp;(v1)</a>&nbsp;&nbsp;&nbsp;&nbsp;🚀&nbsp;<a href="#quick-start">Quick&nbsp;start</a> &emsp;
-  💬&nbsp;<a href="sensorpersona/prompts">Prompts</a>&nbsp;&nbsp;&nbsp;&nbsp;📚&nbsp;<a href="#citation">Citation</a>
-</p>
-
-<p align="center">
   <img src="assets/teaser.png" width="590" alt="SensorPersona infers physical patterns, psychosocial characteristics, and life experiences from mobile sensor streams. A personal agent uses these personas to suggest weekend plans.">
 </p>
 
 **SensorPersona** infers user personas from longitudinal mobile sensor streams. It links routines, preferences, and life experiences to the episodes that support them and updates each persona as new evidence arrives.
 
 We evaluated SensorPersona on **1,580 hours** of smartphone data from 20 participants across 17 cities. It improved persona extraction recall by up to **31.4%** over prior methods.
-
-## How it works
-
-| Stage | What the system does |
-| --- | --- |
-| [Context encoding](sensorpersona/encoding.py) | Aligns cues by minute and merges adjacent contexts when the cosine similarity of their MiniLM embeddings reaches 0.3. |
-| [Persona reasoning](sensorpersona/reasoning.py) | Constructs spatiotemporal and social episodes in eight-hour windows, then identifies recurring behaviors and explicit statements across episodes. |
-| [Persona maintenance](sensorpersona/maintenance.py) | Matches candidates to cluster centroids above 0.65 cosine similarity. It merges supporting evidence for similar personas and retains conflicting ones separately. |
 
 ## Quick start
 
