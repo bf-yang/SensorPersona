@@ -6,3 +6,12 @@ data/
 output/
 *.csv
 *.json
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.pth
+*.pt
+*.wav
+*.m4a
+*.mp4

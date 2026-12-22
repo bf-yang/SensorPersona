@@ -6,58 +6,9 @@ from statistics import mean
 import numpy as np
 import pandas as pd
 
-POIS = ("supermarket", "shopping_mall", "convenience", "marketplace",
-        "commercial", "restaurant", "bus_station", "subway_station")
-NUMERIC = ("brightness", "batteryLevel", "speed", "steps")
-CATEGORICAL = ("location_name", "motion_label", "network_ssid", "network_type",
-               "network_isConnected", "network_cellularGeneration", "batteryState",
-               "language", "emotion", "speech_type", *POIS)
-SPEECH = ("content_speaker", "content", "speaker", "language", "emotion")
-MINUTE = pd.Timedelta(minutes=1)
+from .processing.synchronization import MINUTE, NUMERIC, POIS, synchronize
 
-
-def synchronize(path):
-    """Read one user's cue stream. Sparse rows from different sensors can coexist."""
-    df = pd.read_csv(path, dtype=str, keep_default_na=False,
-                     na_values=["", "None", "nan", "nan nan", "NaN", "null"])
-    if "time" not in df or df.empty:
-        raise ValueError("Expected a nonempty cue CSV with a time column")
-    df.index = pd.to_datetime(df["time"], format="mixed")
-    if df.index.hasnans or df.index.tz is not None:
-        raise ValueError("Use local timestamps without missing values or UTC offsets")
-    df = df.sort_index(kind="stable")
-    minute = df.index.floor("min")
-    contexts = pd.DataFrame(index=minute.unique())
-    for key in NUMERIC:
-        if key in df:
-            values = pd.to_numeric(df[key], errors="raise")
-            contexts[key] = values.groupby(minute).mean()
-
-    for key in CATEGORICAL:
-        if key in df:
-            # The first observation breaks a tie between equally frequent labels.
-            counts = df[key].groupby([minute, df[key]], sort=False).size()
-            if not counts.empty:
-                contexts[key] = counts.groupby(level=0).idxmax().str[1]
-
-    speech = {}
-    for t, row in df.reindex(columns=SPEECH).dropna(
-        subset=["content_speaker", "content"], how="all"
-    ).iterrows():
-        record = row.dropna().to_dict()
-        labeled = record.pop("content_speaker", None)
-        if labeled:
-            record["content"] = labeled
-            if "speaker" not in record and labeled.startswith(("USER:", "OTHER:")):
-                record["speaker"] = labeled.split(":", 1)[0]
-        record["time"] = str(t)
-        speech.setdefault(t.floor("min"), []).append(record)
-    if speech:
-        contexts["speech"] = pd.Series(speech)
-    contexts = contexts.dropna(how="all")
-    if contexts.empty:
-        raise ValueError("No recognized sensor cues found")
-    return contexts
+__all__ = ["synchronize", "build_multi_attr_texts", "merge_segment", "compress", "encode_windows"]
 
 
 def build_multi_attr_texts(df):
