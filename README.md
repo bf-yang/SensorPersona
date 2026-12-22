@@ -16,7 +16,7 @@
 
 Agent memory systems that rely on chat histories can miss behavioral patterns that users rarely describe in conversation. **SensorPersona** uses large language models to infer users’ routines, preferences, and life experiences from longitudinal mobile sensor streams. It combines location, motion, and speech cues across episodes of daily life to verify and update each persona as new evidence accumulates.
 
-## Setup
+## 🔧&ensp;Setup
 
 ### Installation
 
@@ -59,7 +59,7 @@ read -rs OPENAI_API_KEY
 
 > **Privacy** · A hosted model receives sensor observations, transcripts, optional background notes, and inferred traits. Use the synthetic examples below before working with personal recordings. Keep profiles and traces private.
 
-## Usage
+## 🚀&ensp;Usage
 
 ### Build a user profile
 
@@ -106,7 +106,9 @@ print("\n".join(traits))
 
 In the library example, a preference for a quiet desk by a window can guide seat selection. The morning visits provide separate evidence about when to suggest a study session.
 
-## Using your own sensor data
+<a name="using-your-own-sensor-data"></a>
+
+## 📱&ensp;Sensor Data
 
 The study used smartphone recordings. This release starts from exported sensor logs, so you can also incorporate compatible observations from a watch, fitness band, or wearable recorder. Data collection and device pairing take place in your recording app.
 
@@ -156,7 +158,7 @@ python -m sensorpersona output/phone.csv examples/watch.csv \
 
 The `windows` array in `output/combined-trace.json` shows the contexts after alignment and compression. See the [data guide](docs/processing.md#aligning-phone-and-wearable-exports) for a Python example that converts a watch export and inspects the merged timeline before inference.
 
-## Code structure
+## 📂&ensp;Code Structure
 
 | Module | Role |
 | --- | --- |
@@ -170,7 +172,7 @@ The `windows` array in `output/combined-trace.json` shows the contexts after ali
 
 Run the [offline tests](tests) with `python -m unittest discover -s tests`. They use synthetic observations and require no API key.
 
-## Citation
+## 📖&ensp;Citation
 
 ```bibtex
 @inproceedings{yang2027sensorpersona,
