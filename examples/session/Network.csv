@@ -1,5 +1,5 @@
 time,seconds_elapsed,type,isConnected,ssid
-2026-01-05 09:00:00,0,wifi,True,LibraryNet
-2026-01-05 09:00:03,3,wifi,True,LibraryNet
-2026-01-05 09:00:10,10,wifi,True,LibraryNet
-2026-01-05 09:01:00,60,wifi,True,LibraryNet
+2026-03-23 13:18:00,0,wifi,True,MetroGuest
+2026-03-23 13:18:03,3,wifi,True,MetroGuest
+2026-03-23 13:18:10,10,wifi,True,MetroGuest
+2026-03-23 13:19:00,60,wifi,True,MetroGuest

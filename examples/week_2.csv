@@ -1,0 +1,23 @@
+time,location_name,motion_label,network_ssid,steps,speaker,content
+2026-03-23 12:54:00,Riverside Station,move,MetroGuest,31,,
+2026-03-23 13:06:00,,still,CityRail-Onboard,0,,
+2026-03-23 13:17:00,,move,,28,,
+2026-03-23 13:18:00,Campus Station,still,MetroGuest,0,OTHER,I always take the stairs.
+2026-03-23 13:19:00,Campus Station,still,MetroGuest,0,USER,I sprained my left ankle yesterday. I'll take the elevator.
+2026-03-23 13:36:00,Research Lab,still,LabNet,0,,
+2026-03-23 17:55:00,Research Lab,still,LabNet,0,,
+2026-03-23 21:52:00,Research Lab,still,LabNet,0,,
+2026-03-23 22:11:00,Campus Station,move,MetroGuest,26,,
+2026-03-26 12:57:00,Riverside Station,move,MetroGuest,34,,
+2026-03-26 13:09:00,,still,CityRail-Onboard,0,,
+2026-03-26 13:21:00,Campus Station,still,MetroGuest,0,USER,Stairs still hurt. I need the elevator for now.
+2026-03-26 13:38:00,Research Lab,still,LabNet,0,,
+2026-03-26 18:09:00,Research Lab,still,LabNet,0,,
+2026-03-26 21:56:00,Research Lab,still,LabNet,0,,
+2026-03-26 22:14:00,Campus Station,move,MetroGuest,29,,
+2026-03-28 14:32:00,Market Station,move,MetroGuest,24,,
+2026-03-28 14:39:00,Market Arcade,still,ArcadeGuest,0,USER,Let's try that new bakery by the station.
+2026-03-28 14:53:00,Market Bakery,still,BakeryGuest,0,,
+2026-03-29 13:46:00,Harbor Station,move,MetroGuest,29,,
+2026-03-29 13:55:00,Harbor Cafe,still,HarborCafe,0,USER,We tried the noodles last week. Let's see what this cafe serves.
+2026-03-29 14:28:00,Harbor Cafe,still,HarborCafe,0,,

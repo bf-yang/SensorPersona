@@ -12,23 +12,26 @@ package, so a run does not depend on the working directory.
 | [Persona inference](persona.md) | Episodes from all observed windows in this batch | One characteristic and its supporting episode IDs per candidate |
 | [Pairwise verification](relation.md) | A stored persona and a candidate in the same cluster | A decision to merge their evidence or keep them separate |
 
-## Follow an observation through the prompts
+## Trace the travel planning case
 
-Consider the [library example](../../../examples/library.csv). On the first
-morning the user says “I prefer a quiet desk near a window.” The phone also
-records a visit to the library on the next morning.
+In the [second week](../../../examples/week_2.csv), two people at Campus
+Station make different choices about the stairs. Their utterances occur a
+minute apart. The distinction matters when an agent plans a route.
 
-1. The [episode builder](../reasoning/episodes.py) sends place observations and
-   speech in separate requests. Both requests can use record ID 1. The ID is
-   meaningful only in its own request.
-2. The caller resolves each ID to an observed time. It assigns a new set of
-   IDs to the collected episodes before [persona inference](../reasoning/personas.py).
-3. The two visits can support a recurring physical pattern. The seating
-   preference needs only the directly attributed statement. The visits
-   alone say nothing about where the user prefers to sit.
-4. When the same preference appears [a week later](../../../examples/next_week.csv),
-   [verification](../maintenance/evidence.py) can combine its evidence with
-   the existing profile. A contradiction stays separate.
+1. **Reconstruct the commute.** The [episode builder](../reasoning/episodes.py)
+   sends the station observations and train Wi-Fi readings to the
+   spatiotemporal prompt. The resulting episodes can support a rail commute.
+2. **Attribute the speech.** At 13:18 on March 23, `OTHER` mentions taking
+   the stairs. At 13:19, `USER` reports a sprain and chooses the elevator.
+   Only the second statement can establish the user’s injury. Record IDs
+   are local to each request and resolve to the original timestamps.
+3. **Combine evidence across episodes.** [Persona inference](../reasoning/personas.py)
+   assigns a new set of IDs to the episodes. Repeated trips can support a
+   routine. The March 26 statement about stairs adds evidence for a current
+   mobility constraint without implying a lifelong preference.
+4. **Update the profile.** [Verification](../maintenance/evidence.py) can
+   merge matching commute patterns from [week one](../../../examples/week_1.csv)
+   and week two. The new mobility constraint remains a separate characteristic.
 
 ## Inspect or adapt a prompt
 

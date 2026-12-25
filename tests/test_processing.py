@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from sensorpersona.processing import load_session, synchronize
+from sensorpersona.pipeline import read_batch
 from sensorpersona.processing.location import geocode_locations, lookup_places
 from sensorpersona.processing.motion import motion_cues
 from sensorpersona.processing.speech import transcribe_segments
@@ -19,12 +20,25 @@ ROOT = Path(__file__).resolve().parents[1]
 class ProcessingTests(unittest.TestCase):
     def test_session_projects_only_sensor_cues(self):
         cues = load_session(ROOT / "examples/session")
-        self.assertEqual(len(cues), 6)
+        self.assertEqual(len(cues), 7)
         self.assertNotIn("seconds_elapsed", cues)
         contexts = synchronize(cues)
         self.assertEqual(len(contexts), 2)
-        self.assertEqual(contexts.iloc[0].network_ssid, "LibraryNet")
+        self.assertEqual(contexts.iloc[0].network_ssid, "MetroGuest")
+        self.assertEqual(contexts.iloc[0].speech[0]["speaker"], "OTHER")
         self.assertEqual(contexts.iloc[1].speech[0]["speaker"], "USER")
+
+    def test_phone_and_watch_reconstruct_the_week_two_station_visit(self):
+        examples = ROOT / "examples"
+        phone = load_session(examples / "session")
+        watch = pd.read_csv(examples / "watch.csv")
+        excerpt = synchronize(pd.concat([phone, watch], ignore_index=True))
+        week = read_batch([examples / "week_2.csv"]).loc["2026-03-23 13:17":"2026-03-23 13:19"]
+        fields = ["location_name", "network_ssid", "motion_label", "steps"]
+        pd.testing.assert_frame_equal(excerpt[fields], week[fields], check_dtype=False)
+        for i in [1, 2]:
+            for name in ["time", "speaker", "content"]:
+                self.assertEqual(excerpt.iloc[i].speech[0][name], week.iloc[i].speech[0][name])
 
     def test_device_aliases_and_prepared_files(self):
         with TemporaryDirectory() as tmp:

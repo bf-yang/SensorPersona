@@ -1,6 +1,6 @@
 # Preparing mobile sensor data
 
-SensorPersona accepts a [cue CSV](../examples/library.csv) or separate logs
+SensorPersona accepts a [cue CSV](../examples/week_1.csv) or separate logs
 from one recording session. A *cue* is a timestamped observation such as
 a place name, an activity label, a network connection or a transcribed
 utterance. All examples here use synthetic data.
@@ -14,7 +14,7 @@ sensorpersona-prepare examples/session -o output/cues.csv
 ```
 
 This command reads the [example session](../examples/session) and writes a
-sparse table. Six rows cover two minutes. A location and a Wi-Fi observation
+sparse table. Seven rows cover two minutes. A location and a Wi-Fi observation
 at the same time stay on separate rows until synchronization. The command
 does not call a chat model or require an API key. Choose a new output path
 when running it again.
@@ -43,7 +43,7 @@ fill a gap.
 ## Timestamps and cue columns
 
 Use one consistent clock for each user. The `time` column takes local
-timestamps such as `2026-01-05 09:01:00` or integer Unix nanoseconds.
+timestamps such as `2026-03-23 13:19:00` or integer Unix nanoseconds.
 Use `--timezone Europe/Paris`, for example, to convert epoch readings
 to the recording's local time. The default is `Asia/Hong_Kong`. A local
 timestamp already expresses wall time and is left unchanged. Session
@@ -73,9 +73,9 @@ or several observations.
 ## Aligning phone and wearable exports
 
 The [phone session](../examples/session) and [watch recording](../examples/watch.csv)
-belong to the same synthetic user. The phone provides place names, Wi-Fi,
-and a transcript. The watch provides motion labels and one step count per
-minute. The following example reads both sources directly in Python. It
+recreate the March 23 station visit in the [travel planning case](../examples/README.md).
+The phone provides place names, Wi-Fi, and a transcript with speaker labels.
+The watch provides motion labels and one step count per minute. This example
 runs locally without an LLM or API key.
 
 ```python
@@ -91,13 +91,14 @@ print(timeline[["location_name", "network_ssid", "motion_label", "steps"]])
 
 | Local time | Place | Wi-Fi | Motion | Steps |
 | --- | --- | --- | --- | ---: |
-| 08:59 | — | — | move | 46 |
-| 09:00 | Library | LibraryNet | still | 0 |
-| 09:01 | Library | LibraryNet | still | 0 |
+| 13:17 | — | — | move | 28 |
+| 13:18 | Campus Station | MetroGuest | still | 0 |
+| 13:19 | Campus Station | MetroGuest | still | 0 |
 
-At 08:59 only the watch reported data. The location stays empty until
-the first phone observation at 09:00. An absent reading and a recorded
-zero carry different meanings.
+At 13:17 only the watch reported data. The location stays empty until
+the first phone observation at 13:18. The same three minutes appear in
+[`week_2.csv`](../examples/week_2.csv), so keep this excerpt separate
+when running the two-week case.
 
 ### Convert a custom watch export
 
@@ -183,7 +184,8 @@ Run preparation separately for each recording. Pass several cue CSVs from
 the **same user** in a single invocation to reason across them.
 
 ```bash
-python -m sensorpersona examples/library.csv examples/next_week.csv -o output/combined.json
+python -m sensorpersona examples/week_1.csv examples/week_2.csv \
+  --model "$MODEL" -o output/combined.json
 ```
 
 Use [incremental updates](../README.md#update-a-profile) when you already

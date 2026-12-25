@@ -1,0 +1,22 @@
+time,location_name,motion_label,network_ssid,steps,speaker,content
+2026-03-16 12:56:00,Riverside Station,move,MetroGuest,57,,
+2026-03-16 13:08:00,,still,CityRail-Onboard,0,,
+2026-03-16 13:18:00,Campus Station,move,MetroGuest,64,,
+2026-03-16 13:31:00,Research Lab,still,LabNet,0,,
+2026-03-16 13:32:00,Research Lab,still,LabNet,0,,
+2026-03-16 17:46:00,Research Lab,still,LabNet,0,,
+2026-03-16 21:54:00,Research Lab,still,LabNet,0,,
+2026-03-16 22:08:00,Campus Station,move,MetroGuest,62,,
+2026-03-19 12:59:00,Riverside Station,move,MetroGuest,60,,
+2026-03-19 13:11:00,,still,CityRail-Onboard,0,,
+2026-03-19 13:21:00,Campus Station,move,MetroGuest,53,,
+2026-03-19 13:35:00,Research Lab,still,LabNet,0,,
+2026-03-19 18:12:00,Research Lab,still,LabNet,3,,
+2026-03-19 21:58:00,Research Lab,still,LabNet,0,,
+2026-03-19 22:12:00,Campus Station,move,MetroGuest,55,,
+2026-03-21 15:20:00,Old Town Station,move,MetroGuest,51,,
+2026-03-21 15:33:00,Old Town Market,move,,42,USER,Let's try the handmade dumplings at that new stall.
+2026-03-21 15:40:00,Dumpling Stall,still,MarketGuest,0,,
+2026-03-22 13:44:00,Harbor Station,move,MetroGuest,48,,
+2026-03-22 13:58:00,Harbor Noodle House,still,NoodleHouse,0,USER,I've never been here before. What's the house specialty?
+2026-03-22 14:26:00,Harbor Noodle House,still,NoodleHouse,0,,

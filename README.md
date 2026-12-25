@@ -14,9 +14,9 @@
   <img src="assets/teaser.png" width="590" alt="SensorPersona infers physical patterns, psychosocial characteristics, and life experiences from mobile sensor streams. A personal agent uses these personas to suggest weekend plans.">
 </p>
 
-Existing agent memory systems often rely on chat histories to infer user personas. However, many aspects of daily life, from commuting patterns to weekend routines, rarely surface in conversations with an agent.
+Existing agent memory systems often infer user personas from chat histories and thus rely primarily on what users explicitly disclose. However, conversations capture only a partial view of users’ daily routines, mobility patterns, and social interactions.
 
-**SensorPersona** uses large language models to infer and update user personas from longitudinal mobile sensor streams, linking each routine, preference, or life experience to the episodes that support it.
+**SensorPersona** uses large language models to infer and update user personas from longitudinal multimodal mobile sensor streams. By reasoning within and across episodes of daily life, it complements conversational memory with traceable evidence of users’ routines, preferences, and life experiences.
 
 ## 🔧&ensp;Setup
 
@@ -63,43 +63,39 @@ read -rs OPENAI_API_KEY
 
 ## 🚀&ensp;Usage
 
+The [travel planning case study](examples/README.md) adapts Figures 5 and 6 of the paper. A user asks for a five-day Easter trip without specifying a preferred schedule, mode of transport, or walking constraints. Two weeks of synthetic sensor observations illustrate how a personal agent can account for all three.
+
 ### Build a user profile
 
-Run SensorPersona on timestamped observations from a single user. The [sample input](examples/library.csv) combines location, motion, Wi-Fi, and speech across two days.
+In the [first week](examples/week_1.csv), station visits and onboard Wi-Fi suggest a rail commute. On two weekdays, the phone is on the lab network in the early afternoon and again late in the evening.
 
 ```bash
-python -m sensorpersona examples/library.csv --model "$MODEL" -o output/personas.json
+python -m sensorpersona examples/week_1.csv --model "$MODEL" -o output/personas.json
 ```
 
-Each entry in `output/personas.json` describes one user characteristic and links it to the episodes that support it. Behavioral patterns require recurring evidence across distinct time windows. A single explicit statement by the user can establish a preference. See the [output format](docs/pipeline.md#read-a-profile) and [evidence criteria](docs/pipeline.md#evidence-and-inference).
+Each entry in `output/personas.json` links one user characteristic to its [supporting episodes](docs/pipeline.md#read-a-profile). A routine requires evidence across distinct time windows.
 
 ### Update a profile
 
-Pass the saved profile with `--previous` and supply a [later batch](examples/next_week.csv) from the same user. Batches must be chronological and non-overlapping.
+In the [second week](examples/week_2.csv), the commute recurs and the user mentions a recent ankle sprain. Pass the first profile with `--previous` to incorporate the new evidence. Use chronological, non-overlapping batches from the same user.
 
 ```bash
-python -m sensorpersona examples/next_week.csv --model "$MODEL" \
+python -m sensorpersona examples/week_2.csv --model "$MODEL" \
   --previous output/personas.json \
   --trace output/trace.json -o output/updated.json
 ```
 
-SensorPersona merges supporting episodes for matching personas, updates their temporal weights, and keeps conflicting descriptions separate. Use `--trace` to inspect the episodes and comparisons behind each update. The [Python example](docs/pipeline.md#python-example) shows how to process successive batches with the same model.
+Inspect `output/trace.json` to see which visits reinforce an existing routine and which statements support a new constraint. The [pipeline guide](docs/pipeline.md#python-example) also shows how to process both weeks in Python.
 
 ### Use personas in an agent
 
-An agent can retrieve persona descriptions without including the underlying transcripts in its prompt. The following snippet selects `psychosocial` traits, including preferences and constraints, in order of temporal weight.
+The [example planner](examples/plan_trip.py) receives the travel request and the inferred persona descriptions. It chooses a destination and cites the personas behind each day’s itinerary. The script resolves these citations locally and displays the number of supporting episodes.
 
-```python
-import json
-from pathlib import Path
-
-profile = json.loads(Path("output/updated.json").read_text())
-traits = [
-    item["persona"] for item in profile["personas"]
-    if item["dimension"] == "psychosocial"
-]
-print("\n".join(traits))
+```bash
+python examples/plan_trip.py output/updated.json --model "$MODEL"
 ```
+
+In Figure 6, the agent proposes three nights in Osaka and one in Kyoto, with a relaxed afternoon schedule, rail connections, and limited stair climbing. The example leaves these decisions to your model.
 
 <a name="using-your-own-sensor-data"></a>
 
@@ -109,7 +105,7 @@ The study used smartphone recordings. This release starts from exported sensor l
 
 ### Smartphone sensors
 
-Export one recording session to a folder on your computer. Use the filenames below and include a `time` column in each file, for example `2026-01-05 09:00:00`. You can start with any subset of the streams. The [sample session](examples/session) contains location, Wi-Fi, and speech logs.
+Export one recording session to a folder on your computer. Use the filenames below and include a `time` column in each file, for example `2026-03-23 13:18:00`. You can start with any subset of the streams. The [sample session](examples/session) contains location, Wi-Fi, and speech logs from the station visit in week two.
 
 | Smartphone signal | Session file | Fields in addition to `time` |
 | --- | --- | --- |
@@ -128,7 +124,7 @@ sensorpersona-prepare examples/session -o output/phone.csv
 python -m sensorpersona output/phone.csv --model "$MODEL" -o output/phone-profile.json
 ```
 
-If you already have a single CSV like [`library.csv`](examples/library.csv), pass it directly to `python -m sensorpersona`. Use `network_ssid` for the Wi-Fi name and `motion_label` for activity. Leave missing observations blank. For raw recordings, see the adapters for [GPS coordinates](docs/processing.md#gps-and-nearby-places), [accelerometer samples](docs/processing.md#accelerometer), and [audio](docs/processing.md#audio).
+If you already have a single CSV like [`week_1.csv`](examples/week_1.csv), pass it directly to `python -m sensorpersona`. Use `network_ssid` for the Wi-Fi name and `motion_label` for activity. Leave missing observations blank. For raw recordings, see the adapters for [GPS coordinates](docs/processing.md#gps-and-nearby-places), [accelerometer samples](docs/processing.md#accelerometer), and [audio](docs/processing.md#audio).
 
 ### Wearables and multiple devices
 
@@ -136,11 +132,11 @@ For a watch or fitness band, export timestamped step counts or activity labels f
 
 | `time` | `motion_label` | `steps` |
 | --- | --- | ---: |
-| 2026-01-05 08:59:00 | move | 46 |
-| 2026-01-05 09:00:00 | still | 0 |
-| 2026-01-05 09:01:00 | still | 0 |
+| 2026-03-23 13:17:00 | move | 28 |
+| 2026-03-23 13:18:00 | still | 0 |
+| 2026-03-23 13:19:00 | still | 0 |
 
-Pass the prepared phone data and watch export in the same run. SensorPersona aligns observations by minute, so the devices can sample at different rates.
+Pass the prepared phone data and watch export in the same run. SensorPersona aligns observations by minute, so the devices can sample at different rates. This short excerpt is already included in `week_2.csv`. Run it separately to avoid counting it twice.
 
 ```bash
 python -m sensorpersona output/phone.csv examples/watch.csv \
@@ -175,7 +171,7 @@ SensorPersona/
 │   │   └── <a href="src/sensorpersona/maintenance/evidence.py">evidence.py</a>         # Verification and temporal weighting
 │   ├── <a href="src/sensorpersona/prompts">prompts/</a>                # LLM prompts and examples
 │   └── <a href="src/sensorpersona/utils">utils/</a>                  # Model clients, timestamps, and file I/O
-├── <a href="examples">examples/</a>                   # Synthetic phone and watch recordings
+├── <a href="examples">examples/</a>                   # Travel planning case study
 ├── <a href="docs">docs/</a>                       # Data formats and pipeline guide
 ├── <a href="tests">tests/</a>                      # Offline tests
 ├── <a href="pyproject.toml">pyproject.toml</a>              # Package configuration

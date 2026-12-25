@@ -20,15 +20,16 @@ are ranked by temporal weight.
 | `weight` | A ranking score based on recurrence and recency, not a probability |
 
 To inspect a run, add `--trace output/trace.json`. In the
-[library example](../examples/library.csv), follow the seating preference
-from a transcript to the saved profile.
+[travel planning case](../examples/README.md), follow the March 23
+station conversation from the [second week](../examples/week_2.csv)
+to the updated profile.
 
 | Trace array | Contents |
 | --- | --- |
-| `windows` | The original utterance inside a compressed context on the first morning |
-| `episodes` | A speech episode with a source timestamp and an `explicit` flag |
-| `candidates` | A proposed preference with a copy of the cited episode |
-| `comparisons` | Decisions between candidate and stored descriptions within each cluster. This can be empty on a first run. |
+| `windows` | Two utterances at Campus Station, labeled `OTHER` at 13:18 and `USER` at 13:19 |
+| `episodes` | The user’s account of the sprain, with source times and an `explicit` flag |
+| `candidates` | The proposed characteristics and their supporting episodes, including any temporary mobility constraint |
+| `comparisons` | Decisions about whether new evidence reinforces an existing persona, such as the weekday commute |
 
 The trace is optional and can contain verbatim speech. The final profile
 also retains supporting evidence. Keep both files private.
@@ -110,7 +111,7 @@ from sensorpersona.utils.models import ChatModel, load_encoder
 encoder = load_encoder()
 ask = ChatModel(os.environ["MODEL"])
 profile = None
-for filename in ("library.csv", "next_week.csv"):
+for filename in ("week_1.csv", "week_2.csv"):
     contexts = read_batch([Path("examples") / filename])
     profile = run(contexts, previous=profile, encoder=encoder, ask=ask)
 
