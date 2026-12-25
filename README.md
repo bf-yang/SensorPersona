@@ -63,18 +63,34 @@ read -rs OPENAI_API_KEY
 
 ### Build a user profile
 
-The [library example](examples/library.csv) covers two mornings at the same library. It illustrates how a repeated activity and a single explicit statement can support different types of personas.
+The [library example](examples/library.csv) spans two mornings. SensorPersona groups related sensor readings into episodes and links each inferred persona to the episodes that support it.
 
 ```bash
 python -m sensorpersona examples/library.csv --model "$MODEL" -o output/personas.json
 ```
 
-| Sensor evidence | Inferred persona |
-| --- | --- |
-| Library location and Wi-Fi at 9 a.m. on two consecutive days | The user tends to visit the library in the morning. |
-| “I prefer a quiet desk near a window.” | The user prefers a quiet seat by a window. |
+<table>
+  <thead>
+    <tr><th>Supporting episodes</th><th>Inferred persona</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Jan 5, 09:00</strong> · The phone is at the library and connected to <code>LibraryNet</code>.</td>
+      <td rowspan="2">The user tends to visit the library in the morning.</td>
+    </tr>
+    <tr>
+      <td><strong>Jan 6, 09:00</strong> · The same location and Wi-Fi network indicate a return visit.</td>
+    </tr>
+    <tr>
+      <td><strong>Jan 5, 09:01</strong> · The user says, “I prefer a quiet desk near a window.”</td>
+      <td>The user prefers a quiet desk by a window.</td>
+    </tr>
+  </tbody>
+</table>
 
-These are illustrative inferences. Open `output/personas.json` to inspect each persona, the episodes that support it, and a weight that reflects how often and how recently the evidence appeared.
+Location and Wi-Fi corroborate a single visit. Inferring a **routine** requires evidence from at least two distinct [eight-hour windows](docs/pipeline.md#context-encoding). One explicit statement by the user can establish a **preference**.
+
+In `output/personas.json`, each persona has an `evidence` summary, an `episodes` list with timestamps and sensor cues, and a `weight` that reflects the frequency and recency of those episodes.
 
 ### Update a profile
 
@@ -85,6 +101,8 @@ python -m sensorpersona examples/next_week.csv --model "$MODEL" \
   --previous output/personas.json \
   --trace output/trace.json -o output/updated.json
 ```
+
+In this example, the visits on Jan 12 and 13 bring the total to **four morning visits**. The user repeats the seating preference on Jan 12, giving it **two supporting statements**.
 
 Use non-overlapping batches from one user in chronological order. The [pipeline guide](docs/pipeline.md) explains how to read the output and run both batches from Python.
 
