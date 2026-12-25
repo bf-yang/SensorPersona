@@ -14,7 +14,9 @@
   <img src="assets/teaser.png" width="590" alt="SensorPersona infers physical patterns, psychosocial characteristics, and life experiences from mobile sensor streams. A personal agent uses these personas to suggest weekend plans.">
 </p>
 
-Agent memory systems that rely on chat histories can miss behavioral patterns that users rarely describe in conversation. **SensorPersona** uses large language models to infer users’ routines, preferences, and life experiences from longitudinal mobile sensor streams. It combines location, motion, and speech cues across episodes of daily life to verify and update each persona as new evidence accumulates.
+Existing agent memory systems often rely on chat histories to infer user personas. However, many aspects of daily life, from commuting patterns to weekend routines, rarely surface in conversations with an agent.
+
+**SensorPersona** uses large language models to infer and update user personas from longitudinal mobile sensor streams, linking each routine, preference, or life experience to the episodes that support it.
 
 ## 🔧&ensp;Setup
 
@@ -63,38 +65,17 @@ read -rs OPENAI_API_KEY
 
 ### Build a user profile
 
-The [library example](examples/library.csv) spans two mornings. SensorPersona groups related sensor readings into episodes and links each inferred persona to the episodes that support it.
+Run SensorPersona on timestamped observations from a single user. The [sample input](examples/library.csv) combines location, motion, Wi-Fi, and speech across two days.
 
 ```bash
 python -m sensorpersona examples/library.csv --model "$MODEL" -o output/personas.json
 ```
 
-<table>
-  <thead>
-    <tr><th>Supporting episodes</th><th>Inferred persona</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Jan 5, 09:00</strong> · The phone is at the library and connected to <code>LibraryNet</code>.</td>
-      <td rowspan="2">The user tends to visit the library in the morning.</td>
-    </tr>
-    <tr>
-      <td><strong>Jan 6, 09:00</strong> · The same location and Wi-Fi network indicate a return visit.</td>
-    </tr>
-    <tr>
-      <td><strong>Jan 5, 09:01</strong> · The user says, “I prefer a quiet desk near a window.”</td>
-      <td>The user prefers a quiet desk by a window.</td>
-    </tr>
-  </tbody>
-</table>
-
-Location and Wi-Fi corroborate a single visit. Inferring a **routine** requires evidence from at least two distinct [eight-hour windows](docs/pipeline.md#context-encoding). One explicit statement by the user can establish a **preference**.
-
-In `output/personas.json`, each persona has an `evidence` summary, an `episodes` list with timestamps and sensor cues, and a `weight` that reflects the frequency and recency of those episodes.
+Each entry in `output/personas.json` describes one user characteristic and links it to the episodes that support it. Behavioral patterns require recurring evidence across distinct time windows. A single explicit statement by the user can establish a preference. See the [output format](docs/pipeline.md#read-a-profile) and [evidence criteria](docs/pipeline.md#evidence-and-inference).
 
 ### Update a profile
 
-The [second recording](examples/next_week.csv) follows the same user a week later. Pass the saved profile with `--previous`. The optional `--trace` file shows the contexts, episodes, candidates and comparisons behind the update.
+Pass the saved profile with `--previous` and supply a [later batch](examples/next_week.csv) from the same user. Batches must be chronological and non-overlapping.
 
 ```bash
 python -m sensorpersona examples/next_week.csv --model "$MODEL" \
@@ -102,13 +83,11 @@ python -m sensorpersona examples/next_week.csv --model "$MODEL" \
   --trace output/trace.json -o output/updated.json
 ```
 
-In this example, the visits on Jan 12 and 13 bring the total to **four morning visits**. The user repeats the seating preference on Jan 12, giving it **two supporting statements**.
-
-Use non-overlapping batches from one user in chronological order. The [pipeline guide](docs/pipeline.md) explains how to read the output and run both batches from Python.
+SensorPersona merges supporting episodes for matching personas, updates their temporal weights, and keeps conflicting descriptions separate. Use `--trace` to inspect the episodes and comparisons behind each update. The [Python example](docs/pipeline.md#python-example) shows how to process successive batches with the same model.
 
 ### Use personas in an agent
 
-The `personas` list is ranked by the frequency and recency of the supporting evidence. In the library example, the seating preference falls under `psychosocial`. An agent recommending a study space can retrieve candidate traits from this dimension and use the relevant descriptions without including transcripts in its prompt.
+An agent can retrieve persona descriptions without including the underlying transcripts in its prompt. The following snippet selects `psychosocial` traits, including preferences and constraints, in order of temporal weight.
 
 ```python
 import json
@@ -121,8 +100,6 @@ traits = [
 ]
 print("\n".join(traits))
 ```
-
-In the library example, a preference for a quiet desk by a window can guide seat selection. The morning visits provide separate evidence about when to suggest a study session.
 
 <a name="using-your-own-sensor-data"></a>
 
@@ -163,7 +140,7 @@ For a watch or fitness band, export timestamped step counts or activity labels f
 | 2026-01-05 09:00:00 | still | 0 |
 | 2026-01-05 09:01:00 | still | 0 |
 
-The synthetic watch recording captures movement just before the phone connects to the library Wi-Fi. Pass both files in the same run. SensorPersona aligns observations by minute, so the devices can sample at different rates.
+Pass the prepared phone data and watch export in the same run. SensorPersona aligns observations by minute, so the devices can sample at different rates.
 
 ```bash
 python -m sensorpersona output/phone.csv examples/watch.csv \
