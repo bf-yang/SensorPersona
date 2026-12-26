@@ -161,8 +161,7 @@ SensorPersona/
 │   │   ├── <a href="src/processing/location.py">location.py</a>         # Reverse geocoding and nearby places
 │   │   ├── <a href="src/processing/motion.py">motion.py</a>           # Motion classification
 │   │   ├── <a href="src/processing/speech.py">speech.py</a>           # Audio transcription
-│   │   ├── <a href="src/processing/synchronization.py">synchronization.py</a>  # Minute-level alignment
-│   │   └── <a href="src/processing/tests">tests/</a>              # Offline tests
+│   │   └── <a href="src/processing/synchronization.py">synchronization.py</a>  # Minute-level alignment
 │   ├── <a href="src/encoding.py">encoding.py</a>             # Context encoding and compression
 │   ├── <a href="src/reasoning">reasoning/</a>              # Hierarchical persona reasoning
 │   │   ├── <a href="src/reasoning/episodes.py">episodes.py</a>         # Episode construction
@@ -178,10 +177,10 @@ SensorPersona/
 └── <a href="requirements.txt">requirements.txt</a>            # Python dependencies
 </pre>
 
-The [offline tests](src/processing/tests) check sensor alignment, persona updates, and evidence citations using synthetic data. Run them from the repository root without an API key.
+Run the offline tests for [sensor processing](src/processing/test_processing.py) and [persona inference](src/processing/test_pipeline.py) from the repository root. They use synthetic data and require no API key.
 
 ```bash
-python -m unittest discover -s src/processing/tests
+python -m unittest discover -s src/processing
 ```
 
 ## 📖&ensp;Citation

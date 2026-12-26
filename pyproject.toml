@@ -29,9 +29,17 @@ package-dir = {sensorpersona = "src"}
 packages = [
     "sensorpersona",
     "sensorpersona.maintenance",
-    "sensorpersona.processing",
     "sensorpersona.reasoning",
     "sensorpersona.utils",
+]
+# List processing modules explicitly to keep test_*.py out of the wheel.
+py-modules = [
+    "sensorpersona.processing.__main__",
+    "sensorpersona.processing.location",
+    "sensorpersona.processing.motion",
+    "sensorpersona.processing.speech",
+    "sensorpersona.processing.streams",
+    "sensorpersona.processing.synchronization",
 ]
 
 [tool.setuptools.package-data]

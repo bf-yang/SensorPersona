@@ -14,7 +14,7 @@ from sensorpersona.processing.motion import motion_cues
 from sensorpersona.processing.speech import transcribe_segments
 from sensorpersona.utils.timestamps import local_times, sample_nearest
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class ProcessingTests(unittest.TestCase):

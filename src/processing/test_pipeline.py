@@ -20,7 +20,7 @@ from sensorpersona.reasoning.personas import supported
 from sensorpersona.utils.io import write_json
 from sensorpersona.utils.models import load_system_prompt
 
-EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 
 class Encoder:
