@@ -183,6 +183,8 @@ python -m unittest discover -s src/processing
 
 ## 📖&ensp;Citation
 
+If you find SensorPersona useful for your research or applications, please cite our paper using the BibTeX entry below.
+
 ```bibtex
 @inproceedings{yang2027sensorpersona,
   title     = {{SensorPersona}: Inferring User Personas from Longitudinal
