@@ -14,9 +14,7 @@
   <img src="assets/teaser.png" width="590" alt="SensorPersona infers physical patterns, psychosocial characteristics, and life experiences from mobile sensor streams. A personal agent uses these personas to suggest weekend plans.">
 </p>
 
-Existing agent memory systems often infer user personas from chat histories and thus rely primarily on what users explicitly disclose. However, conversations capture only a partial view of users’ daily routines, mobility patterns, and social interactions.
-
-**SensorPersona** uses large language models to infer and update user personas from longitudinal multimodal mobile sensor streams. By reasoning within and across episodes of daily life, it complements conversational memory with traceable evidence of users’ routines, preferences, and life experiences.
+Existing agent memory systems often infer user personas from chat histories and thus rely primarily on what users explicitly disclose. However, conversations capture only a partial view of users’ daily routines, mobility patterns, and social interactions. **SensorPersona** uses large language models to infer and update user personas from longitudinal multimodal mobile sensor streams. By reasoning within and across episodes of daily life, it complements conversational memory with traceable evidence of users’ routines, preferences, and life experiences.
 
 ## 🔧&ensp;Setup
 
