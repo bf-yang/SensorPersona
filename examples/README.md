@@ -50,7 +50,7 @@ food from simply passing a restaurant.
 
 Open `output/updated.json` and inspect each persona’s `episodes`. Follow the
 March 23 conversation through `windows`, `episodes`, and `candidates` in
-`output/trace.json`. The [prompt guide](../src/sensorpersona/prompts/README.md)
+`output/trace.json`. The [prompt guide](../src/prompts/README.md)
 explains how the speaker labels and source times are preserved.
 
 ## From profile to itinerary

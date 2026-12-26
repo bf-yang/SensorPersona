@@ -19,7 +19,7 @@ at the same time stay on separate rows until synchronization. The command
 does not call a chat model or require an API key. Choose a new output path
 when running it again.
 
-[The loader](../src/sensorpersona/processing/streams.py) recognizes the following
+[The loader](../src/processing/streams.py) recognizes the following
 filenames. Use the streams available for the session. When both raw and
 prepared logs exist for a modality, the prepared file takes precedence.
 
@@ -35,7 +35,7 @@ prepared logs exist for a modality, the prepared file takes precedence.
 
 For the last four streams, a file ending in `_downsample.csv` (for example,
 `Network_downsample.csv`) skips sampling. Otherwise the
-[sampler](../src/sensorpersona/utils/timestamps.py) takes the reading nearest
+[sampler](../src/utils/timestamps.py) takes the reading nearest
 each ten-second tick using `seconds_elapsed` or elapsed time since the first
 reading. Ties favor the earlier reading. The same row is never repeated to
 fill a gap.
@@ -139,7 +139,7 @@ following services, media files or recognition models.
 
 ### GPS and nearby places
 
-The [GPS adapter](../src/sensorpersona/processing/location.py) samples
+The [GPS adapter](../src/processing/location.py) samples
 `Location.csv` at one-minute intervals using `latitude` and `longitude`.
 It requests a reverse-geocoded address and the nearest match for each
 category within 200 meters. Set `GEOAPIFY_API_KEY` and pass `--geocode`
@@ -150,7 +150,7 @@ local, prepare `LocationName.csv` yourself.
 
 ### Accelerometer
 
-The [motion adapter](../src/sensorpersona/processing/motion.py) reads
+The [motion adapter](../src/processing/motion.py) reads
 `Accelerometer.csv` in chunks. It forms non-overlapping windows of 40
 consecutive `x`, `y`, `z` samples, equivalent to two seconds at 20 Hz. A
 window can cross a file-reading chunk boundary. The incomplete final window
@@ -168,7 +168,7 @@ sample rate and axis units before using a classifier.
 
 Install [FunASR](https://github.com/modelscope/FunASR) with `python -m pip install -e ".[audio]"`.
 With FFmpeg on your path, use `--audio recording.wav`
-and `--sensevoice /path/to/local/model` together. The [speech adapter](../src/sensorpersona/processing/speech.py)
+and `--sensevoice /path/to/local/model` together. The [speech adapter](../src/processing/speech.py)
 uses a local [SenseVoiceSmall](https://github.com/FunAudioLLM/SenseVoice)
 model compatible with FunASR. It decodes temporary 30-second clips and
 timestamps each segment from the first `time` in `Microphone.csv`.

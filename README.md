@@ -153,32 +153,36 @@ The `windows` array in `output/combined-trace.json` shows the contexts after ali
 
 <pre>
 SensorPersona/
-├── <a href="src/sensorpersona">src/sensorpersona/</a>
-│   ├── <a href="src/sensorpersona/__main__.py">__main__.py</a>             # Command-line interface
-│   ├── <a href="src/sensorpersona/pipeline.py">pipeline.py</a>             # End-to-end inference
-│   ├── <a href="src/sensorpersona/processing">processing/</a>             # Sensor preprocessing
-│   │   ├── <a href="src/sensorpersona/processing/streams.py">streams.py</a>          # Log loading and sampling
-│   │   ├── <a href="src/sensorpersona/processing/location.py">location.py</a>         # Reverse geocoding and nearby places
-│   │   ├── <a href="src/sensorpersona/processing/motion.py">motion.py</a>           # Motion classification
-│   │   ├── <a href="src/sensorpersona/processing/speech.py">speech.py</a>           # Audio transcription
-│   │   └── <a href="src/sensorpersona/processing/synchronization.py">synchronization.py</a>  # Minute-level alignment
-│   ├── <a href="src/sensorpersona/encoding.py">encoding.py</a>             # Context encoding and compression
-│   ├── <a href="src/sensorpersona/reasoning">reasoning/</a>              # Hierarchical persona reasoning
-│   │   ├── <a href="src/sensorpersona/reasoning/episodes.py">episodes.py</a>         # Episode construction
-│   │   └── <a href="src/sensorpersona/reasoning/personas.py">personas.py</a>         # Inference across episodes
-│   ├── <a href="src/sensorpersona/maintenance">maintenance/</a>            # Incremental persona updates
-│   │   ├── <a href="src/sensorpersona/maintenance/clustering.py">clustering.py</a>       # Semantic clustering
-│   │   └── <a href="src/sensorpersona/maintenance/evidence.py">evidence.py</a>         # Verification and temporal weighting
-│   ├── <a href="src/sensorpersona/prompts">prompts/</a>                # LLM prompts and examples
-│   └── <a href="src/sensorpersona/utils">utils/</a>                  # Model clients, timestamps, and file I/O
+├── <a href="src">src/</a>
+│   ├── <a href="src/__main__.py">__main__.py</a>             # Command-line interface
+│   ├── <a href="src/pipeline.py">pipeline.py</a>             # End-to-end inference
+│   ├── <a href="src/processing">processing/</a>             # Sensor preprocessing
+│   │   ├── <a href="src/processing/streams.py">streams.py</a>          # Log loading and sampling
+│   │   ├── <a href="src/processing/location.py">location.py</a>         # Reverse geocoding and nearby places
+│   │   ├── <a href="src/processing/motion.py">motion.py</a>           # Motion classification
+│   │   ├── <a href="src/processing/speech.py">speech.py</a>           # Audio transcription
+│   │   ├── <a href="src/processing/synchronization.py">synchronization.py</a>  # Minute-level alignment
+│   │   └── <a href="src/processing/tests">tests/</a>              # Offline tests
+│   ├── <a href="src/encoding.py">encoding.py</a>             # Context encoding and compression
+│   ├── <a href="src/reasoning">reasoning/</a>              # Hierarchical persona reasoning
+│   │   ├── <a href="src/reasoning/episodes.py">episodes.py</a>         # Episode construction
+│   │   └── <a href="src/reasoning/personas.py">personas.py</a>         # Inference across episodes
+│   ├── <a href="src/maintenance">maintenance/</a>            # Incremental persona updates
+│   │   ├── <a href="src/maintenance/clustering.py">clustering.py</a>       # Semantic clustering
+│   │   └── <a href="src/maintenance/evidence.py">evidence.py</a>         # Verification and temporal weighting
+│   ├── <a href="src/prompts">prompts/</a>                # LLM prompts and examples
+│   └── <a href="src/utils">utils/</a>                  # Model clients, timestamps, and file I/O
 ├── <a href="examples">examples/</a>                   # Travel planning case study
 ├── <a href="docs">docs/</a>                       # Data formats and pipeline guide
-├── <a href="tests">tests/</a>                      # Offline tests
 ├── <a href="pyproject.toml">pyproject.toml</a>              # Package configuration
 └── <a href="requirements.txt">requirements.txt</a>            # Python dependencies
 </pre>
 
-Run the [offline tests](tests) with `python -m unittest discover -s tests`. They use synthetic observations and require no API key.
+The [offline tests](src/processing/tests) check sensor alignment, persona updates, and evidence citations using synthetic data. Run them from the repository root without an API key.
+
+```bash
+python -m unittest discover -s src/processing/tests
+```
 
 ## 📖&ensp;Citation
 

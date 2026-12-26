@@ -24,9 +24,15 @@ Repository = "https://github.com/bf-yang/SensorPersona"
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 
-[tool.setuptools.packages.find]
-where = ["src"]
-namespaces = false
+[tool.setuptools]
+package-dir = {sensorpersona = "src"}
+packages = [
+    "sensorpersona",
+    "sensorpersona.maintenance",
+    "sensorpersona.processing",
+    "sensorpersona.reasoning",
+    "sensorpersona.utils",
+]
 
 [tool.setuptools.package-data]
 sensorpersona = ["prompts/*.md"]

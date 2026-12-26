@@ -14,7 +14,7 @@ package, so a run does not depend on the working directory.
 
 ## Trace the travel planning case
 
-In the [second week](../../../examples/week_2.csv), two people at Campus
+In the [second week](../../examples/week_2.csv), two people at Campus
 Station make different choices about the stairs. Their utterances occur a
 minute apart. The distinction matters when an agent plans a route.
 
@@ -30,7 +30,7 @@ minute apart. The distinction matters when an agent plans a route.
    routine. The March 26 statement about stairs adds evidence for a current
    mobility constraint without implying a lifelong preference.
 4. **Update the profile.** [Verification](../maintenance/evidence.py) can
-   merge matching commute patterns from [week one](../../../examples/week_1.csv)
+   merge matching commute patterns from [week one](../../examples/week_1.csv)
    and week two. The new mobility constraint remains a separate characteristic.
 
 ## Inspect or adapt a prompt
